@@ -1,0 +1,24 @@
+# Web API
+fastapi
+uvicorn[standard]
+python-multipart
+
+# LangChain building blocks
+langchain-core
+langchain-text-splitters
+langchain-huggingface
+langchain-ollama
+
+# Embeddings, reranking and vector search
+sentence-transformers
+faiss-cpu
+numpy
+
+# Document loading and image text extraction (OCR)
+pypdf
+python-docx
+pillow
+pytesseract
+
+# Configuration
+python-dotenv

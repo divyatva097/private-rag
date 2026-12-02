@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Private Document Q&amp;A</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --line: #8884;
+            --accent: #2563eb;
+            --warn: #b45309;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 32px 20px 64px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 4px;
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            margin: 28px 0 8px;
+        }
+
+        .muted {
+            opacity: 0.7;
+            font-size: 0.9rem;
+            margin: 4px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 20px 0 6px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            font: inherit;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 8px;
+            padding: 8px 18px;
+            font: inherit;
+            font-weight: 600;
+            color: #fff;
+            background: var(--accent);
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #answer {
+            white-space: pre-wrap;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            margin: 0;
+        }
+
+        #warnings {
+            color: var(--warn);
+            padding-left: 20px;
+            margin: 6px 0;
+        }
+
+        #sources {
+            padding-left: 20px;
+        }
+
+        #sources li {
+            margin-bottom: 10px;
+        }
+
+        #sources p {
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            margin: 6px 0 0;
+        }
+
+        summary {
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Private Document Q&amp;A</h1>
+        <p class="muted">Everything on this page runs on this computer. Nothing is sent to the internet.</p>
+        <p class="muted" id="status">Checking the server...</p>
+
+        <form id="ask-form">
+            <label for="question">Ask a question about your documents</label>
+            <textarea id="question" rows="3" required></textarea>
+            <button id="ask-button" type="submit">Ask</button>
+        </form>
+
+        <section id="result" hidden>
+            <h2>Answer</h2>
+            <p id="answer"></p>
+            <p class="muted" id="meta"></p>
+            <ul id="warnings"></ul>
+            <h2 id="sources-title">Sources</h2>
+            <ol id="sources"></ol>
+        </section>
+
+        <h2>Add a document</h2>
+        <form id="upload-form">
+            <input id="file" type="file" accept=".pdf,.docx,.txt,.md" required>
+            <button id="upload-button" type="submit">Upload and index</button>
+        </form>
+        <p class="muted" id="upload-status"></p>
+    </main>
+
+    <script>
+        const byId = (id) => document.getElementById(id);
+
+        async function readJson(response) {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const detail = typeof data.detail === "string" ? data.detail : "Request failed with status " + response.status;
+                throw new Error(detail);
+            }
+            return data;
+        }
+
+        async function loadStatus() {
+            try {
+                const health = await readJson(await fetch("/health"));
+                const model = health.llm_status === "ok" ? health.llm_model + " is ready." : health.llm_detail;
+                byId("status").textContent = health.indexed_chunks + " chunks indexed. Local model: " + model;
+            } catch (error) {
+                byId("status").textContent = "Server problem: " + error.message;
+            }
+        }
+
+        byId("ask-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const button = byId("ask-button");
+            button.disabled = true;
+            button.textContent = "Thinking...";
+            byId("result").hidden = false;
+            byId("answer").textContent = "Working on it. A local model can take a minute.";
+            byId("meta").textContent = "";
+            byId("warnings").replaceChildren();
+            byId("sources").replaceChildren();
+            byId("sources-title").hidden = true;
+            try {
+                const response = await fetch("/query", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: byId("question").value }),
+                });
+                const data = await readJson(response);
+                byId("answer").textContent = data.answer;
+                byId("meta").textContent =
+                    (data.cached ? "From cache. " : "") +
+                    "Took " + (data.latency_ms / 1000).toFixed(1) + " s. " +
+                    (data.grounded ? "Automatic checks passed." : "Automatic checks found something to review:");
+                for (const warning of data.warnings) {
+                    const item = document.createElement("li");
+                    item.textContent = warning;
+                    byId("warnings").appendChild(item);
+                }
+                byId("sources-title").hidden = data.sources.length === 0;
+                for (const source of data.sources) {
+                    const item = document.createElement("li");
+                    const details = document.createElement("details");
+                    const summary = document.createElement("summary");
+                    const page = source.page ? ", page " + source.page : "";
+                    summary.textContent = source.source + page + " (similarity " + source.score.toFixed(2) + ")";
+                    const text = document.createElement("p");
+                    text.textContent = source.text;
+                    details.append(summary, text);
+                    item.appendChild(details);
+                    byId("sources").appendChild(item);
+                }
+            } catch (error) {
+                byId("answer").textContent = "Error: " + error.message;
+            } finally {
+                button.disabled = false;
+                button.textContent = "Ask";
+            }
+        });
+
+        byId("upload-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const button = byId("upload-button");
+            const file = byId("file").files[0];
+            if (!file) { return; }
+            button.disabled = true;
+            byId("upload-status").textContent = "Indexing " + file.name + "...";
+            try {
+                const form = new FormData();
+                form.append("file", file);
+                const data = await readJson(await fetch("/upload", { method: "POST", body: form }));
+                byId("upload-status").textContent =
+                    "Added " + data.chunks_added + " chunks from " + file.name + ". Total: " + data.total_chunks + ".";
+                byId("upload-form").reset();
+                loadStatus();
+            } catch (error) {
+                byId("upload-status").textContent = "Error: " + error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        loadStatus();
+    </script>
+</body>
+
+</html>

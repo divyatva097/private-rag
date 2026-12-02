@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local settings for this computer (copy .env.example to create it)
+.env
+
+# The saved index, the password hash and the audit log
+storage/
+
+# Your own documents and images stay on this computer.
+# Only the three sample files are published.
+data/*
+!data/leave_policy.md
+!data/it_security_policy.txt
+!data/product_faq.md
+
+# Evaluation output (contains answers to your questions)
+eval/results.json
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+Brightwave Labs IT Security Policy
+
+1. Passwords and sign-in
+
+All passwords must be at least 14 characters long and must be changed every 180 days. Passwords may not be reused across the last 5 changes. Multi-factor authentication is mandatory for email, the code repository and the PeopleHub portal. Employees must use the company password manager and must never share passwords over chat or email.
+
+2. Remote access
+
+Employees working outside the office must connect through the company VPN, which is called BrightLink. Public Wi-Fi may only be used when BrightLink is active. Remote sessions are disconnected automatically after 30 minutes of inactivity.
+
+3. Devices
+
+Every company laptop is encrypted with full-disk encryption and locks its screen after 5 minutes of inactivity. USB storage drives are prohibited on company laptops. A lost or stolen device must be reported to the IT help desk within 1 hour so that it can be wiped remotely. Personal phones may access company email only after they are enrolled in device management.
+
+4. Reporting security incidents
+
+Any suspected security incident, including phishing emails, must be reported to security@brightwave.example within 2 hours of discovery. Employees should not try to investigate an incident on their own. The security team acknowledges every report within one working day.
+
+5. Software
+
+Only software from the approved catalogue may be installed on company devices. Operating system updates are installed automatically every Tuesday night. Requests for new software are reviewed by the IT team within 5 working days.

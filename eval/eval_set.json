@@ -1,0 +1,58 @@
+[
+  {
+    "question": "How many days of paid annual leave does a full-time employee get?",
+    "expected_source": "leave_policy.md",
+    "expected_keywords": ["24"],
+    "reference_answer": "Every full-time employee receives 24 days of paid annual leave per calendar year."
+  },
+  {
+    "question": "How many unused annual leave days can be carried over to the next year?",
+    "expected_source": "leave_policy.md",
+    "expected_keywords": ["8|eight"],
+    "reference_answer": "Employees may carry over a maximum of 8 unused days into the next year."
+  },
+  {
+    "question": "When does an employee need a medical certificate for sick leave?",
+    "expected_source": "leave_policy.md",
+    "expected_keywords": ["3|three", "consecutive"],
+    "reference_answer": "A medical certificate is required when an employee is absent for more than 3 consecutive days."
+  },
+  {
+    "question": "What is the minimum password length?",
+    "expected_source": "it_security_policy.txt",
+    "expected_keywords": ["14"],
+    "reference_answer": "All passwords must be at least 14 characters long."
+  },
+  {
+    "question": "What is the name of the company VPN?",
+    "expected_source": "it_security_policy.txt",
+    "expected_keywords": ["BrightLink"],
+    "reference_answer": "The company VPN is called BrightLink."
+  },
+  {
+    "question": "How quickly must a lost or stolen laptop be reported?",
+    "expected_source": "it_security_policy.txt",
+    "expected_keywords": ["1 hour|one hour|an hour"],
+    "reference_answer": "A lost or stolen device must be reported to the IT help desk within 1 hour."
+  },
+  {
+    "question": "How much does the PulseBoard Team plan cost per month?",
+    "expected_source": "product_faq.md",
+    "expected_keywords": ["79"],
+    "reference_answer": "The Team plan costs $79 per month and supports up to 25 users."
+  },
+  {
+    "question": "What is the PulseBoard API rate limit?",
+    "expected_source": "product_faq.md",
+    "expected_keywords": ["600"],
+    "reference_answer": "The PulseBoard API allows up to 600 requests per minute for each account."
+  },
+  {
+    "question": "Who won the 2018 FIFA World Cup?",
+    "expect_refusal": true
+  },
+  {
+    "question": "What is the salary of the Brightwave Labs CEO?",
+    "expect_refusal": true
+  }
+]

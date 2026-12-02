@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private RAG</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 17v-4h1.5a1.2 1.2 0 0 1 0 2.4H9M13.5 17v-4"/></symbol>
+  <symbol id="i-word" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12l1.2 5 1.8-4 1.8 4 1.2-5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M5 17l4.5-4 3.5 3 2.5-2 3.5 3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M8 9l4-4 4 4M5 19h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17.2v.3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+
+<main id="signin" class="signin" hidden>
+  <form id="signin-form" class="signin-card" novalidate>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Private RAG</span>
+    </div>
+    <h1>Sign in</h1>
+    <p class="signin-lead">Your documents and questions stay on this computer.</p>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p id="signin-error" class="form-error" role="alert"></p>
+    <button id="signin-button" class="button primary" type="submit">Sign in</button>
+  </form>
+
+  <div id="setup" class="signin-card" hidden>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Private RAG</span>
+    </div>
+    <h1>Set a password first</h1>
+    <p class="signin-lead">In a terminal, inside the rag-app folder, run this command and choose a password:</p>
+    <pre class="command"><code>python set_password.py</code></pre>
+    <button id="setup-retry" class="button primary" type="button">I have set it</button>
+  </div>
+</main>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <button id="toggle-library" class="icon-button narrow-only" type="button" aria-label="Show documents">
+      <svg class="icon"><use href="#i-list"/></svg>
+    </button>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Private RAG</span>
+    </div>
+    <div class="status" aria-live="polite">
+      <span id="pill-local" class="pill"><svg class="icon"><use href="#i-lock"/></svg>On this computer only</span>
+      <span id="pill-model" class="pill">Checking the model</span>
+      <span id="pill-ocr" class="pill">Checking image reading</span>
+    </div>
+    <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark theme">
+      <svg class="icon"><use id="theme-icon" href="#i-moon"/></svg>
+    </button>
+    <button id="signout" class="button quiet" type="button">Sign out</button>
+  </header>
+
+  <aside id="library" class="library" aria-label="Documents">
+    <div class="panel-head">
+      <h2>Documents</h2>
+      <span id="doc-count" class="count"></span>
+      <button id="close-library" class="icon-button narrow-only" type="button" aria-label="Close documents">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <label id="dropzone" class="dropzone" for="file-input">
+      <svg class="icon"><use href="#i-upload"/></svg>
+      <span class="dropzone-title">Add documents or images</span>
+      <span class="dropzone-hint">PDF, Word, text, PNG or JPG. Drop files here or choose them.</span>
+    </label>
+    <input id="file-input" class="visually-hidden" type="file" multiple
+           accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff">
+    <p id="upload-status" class="upload-status" aria-live="polite"></p>
+    <ul id="doc-list" class="doc-list"></ul>
+    <p id="doc-empty" class="empty-note" hidden>No documents yet. Add one to start asking questions.</p>
+    <button id="rescan" class="button quiet small" type="button">Rescan the data folder</button>
+  </aside>
+
+  <section class="desk" aria-label="Questions and answers">
+    <div id="thread" class="thread">
+      <div id="welcome" class="welcome">
+        <h1>Ask your documents</h1>
+        <p>Every answer cites the passages it came from, and its figures are checked against them. Text inside images and scanned pages is read too.</p>
+        <p class="welcome-tip">To work with one file, name it. For example: <b>Show the text of invoice.png</b> or <b>Summarize report.pdf</b>.</p>
+      </div>
+    </div>
+    <form id="ask-form" class="composer">
+      <textarea id="question" rows="1" maxlength="2000" required
+                placeholder="Ask a question, or name a file to read it" aria-label="Your question"></textarea>
+      <button id="ask-button" class="button primary" type="submit">Ask</button>
+    </form>
+  </section>
+
+  <aside id="evidence" class="evidence" aria-label="Sources">
+    <div class="panel-head">
+      <h2>Sources</h2>
+      <span id="source-count" class="count"></span>
+      <button id="close-evidence" class="icon-button narrow-only" type="button" aria-label="Close sources">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <p id="evidence-empty" class="empty-note">The passages behind an answer appear here, with the figures the answer uses highlighted.</p>
+    <ol id="source-list" class="source-list"></ol>
+  </aside>
+</div>
+
+<div id="scrim" class="scrim" hidden></div>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
